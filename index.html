@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Words — Practice Cards</title>
+<style>
+  :root{
+    --ink:#211d18;
+    --muted:#777166;
+    --paper:#eee9da;
+    --paper2:#e3ddcb;
+    --accent:#c86b35;
+    --accent-dark:#9d4e27;
+    --line:#b9b09e;
+    --bg:#242322;
+    --good:#467b42;
+    --bad:#a74b43;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:Arial, Helvetica, sans-serif;
+    background:
+      radial-gradient(circle at 18% 20%, #3b3935 0 1px, transparent 2px),
+      radial-gradient(circle at 80% 70%, #393734 0 1px, transparent 2px),
+      var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .shell{
+    width:min(900px, 96vw); min-height:min(760px, 92vh);
+    border-radius:22px; background:#5a5751;
+    box-shadow:0 24px 70px rgba(0,0,0,.45);
+    padding:20px 24px 24px; position:relative; overflow:hidden;
+  }
+  .topbar{display:flex; align-items:center; justify-content:space-between; color:#d8d2c6; margin-bottom:18px}
+  .back{font-size:12px; letter-spacing:2px; font-weight:700}
+  .counter{font-size:12px; letter-spacing:1px}
+  .app-title{color:#e4ded2; font-size:11px; letter-spacing:3px; font-weight:700; text-align:center; margin:8px 0 18px}
+  .progress{height:7px; background:#44413d; border-radius:9px; overflow:hidden; margin:0 4px 22px}
+  .progress > div{height:100%; width:0; background:var(--accent); transition:.3s}
+  .card{
+    width:min(660px, 92%); margin:0 auto; background:var(--paper);
+    border-radius:5px; padding:38px 42px 34px; min-height:450px;
+    box-shadow:0 18px 40px rgba(0,0,0,.22);
+    position:relative;
+  }
+  .label{font-size:10px; letter-spacing:3px; color:#898174; margin-bottom:20px}
+  h1{font-size:clamp(42px,7vw,70px); line-height:.92; margin:0 0 16px; letter-spacing:-2px; font-weight:900}
+  .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 18px}
+  .choice{background:#ded7c5;border:1px solid #b6ad9a;border-radius:4px;padding:13px 10px;
+    text-align:center;font-size:18px;font-weight:800;letter-spacing:.3px;min-height:48px}
+  .rule{width:44px; height:3px; background:var(--ink); margin:0 0 27px}
+  .question{font-size:clamp(21px,3vw,28px); line-height:1.45; margin:0 0 27px}
+  .question .blank{
+    display:inline-block; min-width:130px; border-bottom:3px solid var(--ink);
+    height:1.05em; vertical-align:baseline; color:var(--accent-dark); font-weight:800;
+  }
+  .hint{font-size:13px; color:var(--muted); margin:0 0 20px}
+  .answer-row{display:flex; gap:10px; align-items:stretch}
+  input{
+    flex:1; min-width:0; border:1px solid #aaa18f; background:#f7f3e8;
+    border-radius:4px; padding:14px 15px; font-size:18px; color:var(--ink);
+    outline:none;
+  }
+  input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(200,107,53,.14)}
+  button{
+    border:0; border-radius:4px; padding:12px 18px; cursor:pointer;
+    font:700 12px Arial; letter-spacing:1px; text-transform:uppercase;
+  }
+  .check{background:var(--ink); color:#fff}
+  .check:hover{background:#000}
+  .feedback{min-height:31px; padding-top:12px; font-size:14px; font-weight:700}
+  .feedback.good{color:var(--good)}
+  .feedback.bad{color:var(--bad)}
+  .explain{font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin-top:4px}
+  .nav{
+    display:flex; justify-content:center; gap:12px; margin-top:22px;
+  }
+  .nav button{background:#6c6860; color:#eee8dc; border:1px solid #777269; min-width:112px}
+  .nav button:hover:not(:disabled){background:#77736b}
+  .nav button:disabled{opacity:.35; cursor:not-allowed}
+  .score{
+    position:absolute; right:25px; bottom:22px; color:#ddd7ca;
+    font-size:11px; letter-spacing:1px; text-transform:uppercase;
+  }
+  .score strong{font-size:15px; color:#fff}
+  .celebrate{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:10;
+  }
+  .particle{
+    position:absolute; width:7px; height:13px; border-radius:2px;
+    animation:fall 900ms ease-out forwards;
+  }
+  @keyframes fall{
+    0%{transform:translate(0,0) rotate(0); opacity:1}
+    100%{transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0}
+  }
+  .burst{
+    position:absolute; width:8px; height:8px; border-radius:50%;
+    background:#fff3c9; animation:burst 650ms ease-out forwards;
+  }
+  @keyframes burst{
+    0%{transform:scale(.4);opacity:1}
+    100%{transform:scale(7);opacity:0}
+  }
+  .shake{animation:shake .35s}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .complete{
+    text-align:center; padding:25px 0 8px; display:none;
+  }
+  .complete h2{font-size:40px; margin:0 0 10px}
+  .complete p{color:var(--muted)}
+  .restart{background:var(--accent); color:#fff; margin-top:8px}
+  @media(max-width:650px){
+    body{padding:8px}
+    .shell{padding:15px 12px 18px; min-height:96vh}
+    .card{width:100%; padding:28px 23px; min-height:480px}
+    .answer-row{flex-direction:column}
+    .check{width:100%}
+    .score{position:static; text-align:center; margin-top:18px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="back">← QUESTION WORDS</div>
+    <div class="counter" id="counter">1 / 15</div>
+  </div>
+  <div class="app-title">QUESTION WORD PRACTICE</div>
+  <div class="progress"><div id="progress"></div></div>
+
+  <main class="card" id="card">
+    <div class="label">CHOOSE THE QUESTION WORD</div>
+    <div class="choices" id="choices"></div>
+    <div class="rule"></div>
+    <p class="question" id="question"></p>
+    <p class="hint" id="hint"></p>
+    <div class="answer-row">
+      <input id="answer" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="check" id="check">Check</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="explain" id="explain"></div>
+  </main>
+
+  <div class="complete" id="complete">
+    <h2>WELL DONE</h2>
+    <p id="finalScore"></p>
+    <button class="restart" id="restart">Practise again</button>
+  </div>
+
+  <div class="nav">
+    <button id="prev">← Before</button>
+    <button id="next">Next →</button>
+  </div>
+  <div class="score">SCORE <strong id="score">0</strong> / 15</div>
+</div>
+<div class="celebrate" id="celebrate"></div>
+
+<script>
+const cards = [
+  {word:"WHAT", q:"_____ is your favourite food?", a:"what", hint:"Ask about a thing or information.", e:"Use <b>what</b> when the possible answer is open or general."},
+  {word:"WHERE", q:"_____ do you live?", a:"where", hint:"Ask about a place.", e:"Use <b>where</b> to ask about a location."},
+  {word:"WHEN", q:"_____ does the lesson start?", a:"when", hint:"Ask about a time or date.", e:"Use <b>when</b> to ask about time."},
+  {word:"WHICH", q:"_____ shirt do you prefer — the blue one or the black one?", a:"which", hint:"Choose from a limited set of options.", e:"Use <b>which</b> when the choices are limited or known."},
+  {word:"WHO", q:"_____ called you last night?", a:"who", hint:"Ask about a person.", e:"Use <b>who</b> to ask about a person."},
+  {word:"WHOSE", q:"_____ bag is this?", a:"whose", hint:"Ask who something belongs to.", e:"Use <b>whose</b> to ask about possession."},
+  {word:"WHY", q:"_____ are you late?", a:"why", hint:"Ask for a reason.", e:"Use <b>why</b> to ask for a reason or explanation."},
+  {word:"HOW", q:"_____ do you get to work every day?", a:"how", hint:"Ask about the way or manner.", e:"Use <b>how</b> to ask about the way something happens."},
+  {word:"HOW OLD", q:"_____ is your brother?", a:"how old", hint:"Ask about age.", e:"Use <b>how old</b> to ask someone's age."},
+  {word:"HOW LONG", q:"_____ have you lived here?", a:"how long", hint:"Ask about duration.", e:"Use <b>how long</b> to ask about a period of time."},
+  {word:"WHAT COLOUR", q:"_____ is your new car?", a:"what colour", hint:"Ask about colour.", e:"Use <b>what colour</b> to ask which colour something is."},
+  {word:"WHAT TYPE OF", q:"_____ music do you usually listen to?", a:"what type of", hint:"Ask about a category or classification.", e:"Use <b>what type of</b> to ask about a particular category."},
+  {word:"WHAT KIND OF", q:"_____ books do you enjoy reading?", a:"what kind of", hint:"Ask about the sort or variety.", e:"Use <b>what kind of</b> to ask what sort of thing someone means."},
+  {word:"HOW FAR", q:"_____ is the station from here?", a:"how far", hint:"Ask about distance.", e:"Use <b>how far</b> to ask about distance."},
+  {word:"HOW", q:"_____ often do you exercise?", a:"how", hint:"The complete expression is “how often”.", e:"This card practises <b>how</b> as part of a question expression."}
+];
+
+let index=0, score=0;
+const solved = Array(cards.length).fill(false);
+const missed = Array(cards.length).fill(false);
+
+const $ = id => document.getElementById(id);
+function render(){
+  const c=cards[index];
+  $("counter").textContent=`${index+1} / ${cards.length}`;
+  $("progress").style.width=`${((index+1)/cards.length)*100}%`;
+  const allWords = [...new Set(cards.map(x=>x.word))];
+  const distractors = allWords.filter(w=>w !== c.word).sort(()=>Math.random()-0.5).slice(0,3);
+  const choices = [c.word, ...distractors].sort(()=>Math.random()-0.5);
+  $("choices").innerHTML = choices.map(w=>`<div class="choice">${w}</div>`).join("");
+  $("question").innerHTML=c.q.replace("_____", '<span class="blank" id="blank"></span>');
+  $("hint").textContent=c.hint;
+  $("explain").innerHTML=c.e;
+  $("feedback").textContent="";
+  $("feedback").className="feedback";
+  $("answer").value="";
+  $("answer").disabled=solved[index];
+  $("check").disabled=solved[index];
+  if(solved[index]){
+    $("answer").value=c.a;
+    $("feedback").textContent=missed[index] ? `The answer is “${c.a}”.` : "Correct! ✓";
+    $("feedback").className="feedback "+(missed[index]?"bad":"good");
+    $("blank").textContent=c.a;
+  }
+  $("prev").disabled=index===0;
+  $("next").disabled=false;
+  $("score").textContent=score;
+}
+function celebrate(){
+  const box=$("celebrate");
+  for(let i=0;i<34;i++){
+    const p=document.createElement("div");
+    p.className="particle";
+    p.style.left=(35+Math.random()*30)+"%";
+    p.style.top=(38+Math.random()*20)+"%";
+    p.style.setProperty("--dx",(Math.random()*360-180)+"px");
+    p.style.setProperty("--dy",(Math.random()*330-90)+"px");
+    p.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    p.style.background=["#d97835","#e6b84f","#6b8d75","#d6d0bb","#b95846"][i%5];
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),950);
+  }
+}
+function disappointingSound(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C) return;
+  const ctx=new C(), now=ctx.currentTime;
+  [220,165].forEach((f,i)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(f,now+i*.12);
+    g.gain.setValueAtTime(.0001,now+i*.12);
+    g.gain.exponentialRampToValueAtTime(.12,now+i*.12+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,now+i*.12+.24);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now+i*.12); o.stop(now+i*.12+.26);
+  });
+  setTimeout(()=>ctx.close(),500);
+}
+function check(){
+  if(solved[index]) return;
+  const input=$("answer").value.trim().toLowerCase().replace(/\s+/g," ");
+  const c=cards[index];
+  const blank=$("blank");
+  if(input===c.a){
+    solved[index]=true; score++;
+    $("feedback").textContent="Correct! Excellent! ✓";
+    $("feedback").className="feedback good";
+    blank.textContent=c.a;
+    $("answer").disabled=true; $("check").disabled=true;
+    celebrate();
+  } else {
+    solved[index]=true; missed[index]=true;
+    $("feedback").textContent=`Not quite — the correct answer is “${c.a}”.`;
+    $("feedback").className="feedback bad";
+    blank.textContent=c.a;
+    $("answer").value=c.a;
+    $("answer").disabled=true; $("check").disabled=true;
+    $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
+    disappointingSound();
+  }
+  $("score").textContent=score;
+}
+$("check").addEventListener("click",check);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+$("prev").addEventListener("click",()=>{if(index>0){index--;render()}});
+$("next").addEventListener("click",()=>{
+  if(index<cards.length-1){index++;render()}
+  else{
+    $("card").style.display="none"; $("complete").style.display="block";
+    $("finalScore").textContent=`You scored ${score} out of ${cards.length}.`;
+  }
+});
+$("restart").addEventListener("click",()=>{
+  index=0; score=0; solved.fill(false); missed.fill(false);
+  $("complete").style.display="none"; $("card").style.display="block"; render();
+});
+render();
+</script>
+</body>
+</html>
